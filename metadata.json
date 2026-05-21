@@ -1,0 +1,6 @@
+{
+  "name": "BantuAI",
+  "description": "Solusi Generative AI modern minimalist untuk membantu transformasi digital pelaku UMKM Indonesia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
