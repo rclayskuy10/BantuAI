@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { jsPDF } from 'jspdf';
 import { 
   PenTool, Wallet, MessageSquare, Globe, BarChart3, 
-  Send, Sparkles, Loader2, Copy, Check, RefreshCw, 
-  Play, TrendingUp, AlertTriangle, ArrowRight, ShieldCheck, HelpCircle
+  Send, Loader2, Copy, Check, RefreshCw, 
+  Play, TrendingUp, AlertTriangle, ArrowRight, ShieldCheck, HelpCircle, Download
 } from 'lucide-react';
 
 interface Tab {
@@ -270,6 +271,160 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const buildPdfFileName = (slug: string) => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    return `bantuai-${slug}-${stamp}.pdf`;
+  };
+
+  const downloadPdf = (title: string, body: string, filename: string) => {
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const margin = 48;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const contentWidth = pageWidth - margin * 2;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text(title, margin, margin);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+
+    const lines = doc.splitTextToSize(body, contentWidth);
+    let cursorY = margin + 24;
+
+    lines.forEach((line: string) => {
+      if (cursorY > pageHeight - margin) {
+        doc.addPage();
+        cursorY = margin;
+      }
+      doc.text(line, margin, cursorY);
+      cursorY += 16;
+    });
+
+    doc.save(filename);
+  };
+
+  const formatCurrency = (value?: number) => {
+    if (typeof value !== 'number') return '-';
+    return `Rp ${value.toLocaleString('id-ID')}`;
+  };
+
+  const formatFinanceReport = (data: any) => {
+    if (!data) return '';
+    const summary = data.summary || {};
+    const lines = [
+      'Ringkasan',
+      `Total Pemasukan: ${formatCurrency(summary.totalIncome)}`,
+      `Total Pengeluaran: ${formatCurrency(summary.totalOutcome)}`,
+      `Laba Bersih: ${formatCurrency(summary.netProfit)}`,
+      '',
+      'Analisis Singkat',
+      summary.overview || '-',
+      '',
+      'Transaksi'
+    ];
+
+    const transactions = Array.isArray(data.transactions) ? data.transactions : [];
+    if (transactions.length === 0) {
+      lines.push('Tidak ada transaksi terklasifikasi.');
+    } else {
+      transactions.forEach((item: any, idx: number) => {
+        const amount = typeof item.amount === 'number' ? `Rp ${item.amount.toLocaleString('id-ID')}` : '-';
+        lines.push(`${idx + 1}. ${item.date || '-'} | ${item.description || '-'} | ${item.type || '-'} | ${item.category || '-'} | ${amount}`);
+      });
+    }
+
+    return lines.join('\n');
+  };
+
+  const formatChatTranscript = (messages: any[]) => {
+    return messages.map((msg) => {
+      const role = msg.sender === 'assistant' ? 'Asisten' : 'Pelanggan';
+      return `${role}: ${msg.text}`;
+    }).join('\n');
+  };
+
+  const downloadMarketingPdf = () => {
+    if (!marketingResult) return;
+    const body = [
+      `Tanggal: ${new Date().toLocaleDateString('id-ID')}`,
+      '',
+      'Input Produk',
+      `Nama Produk: ${mName}`,
+      `Kategori: ${mCategory}`,
+      `Media: ${mChannel}`,
+      `Gaya Bahasa: ${mTone}`,
+      `Deskripsi: ${mDesc}`,
+      '',
+      'Hasil AI',
+      marketingResult
+    ].join('\n');
+
+    downloadPdf('BantuAI - Konten Pemasaran', body, buildPdfFileName('marketing'));
+  };
+
+  const downloadFinancePdf = () => {
+    if (!financeResult) return;
+    const body = [
+      `Tanggal: ${new Date().toLocaleDateString('id-ID')}`,
+      '',
+      'Catatan Asli',
+      fText,
+      '',
+      formatFinanceReport(financeResult)
+    ].join('\n');
+
+    downloadPdf('BantuAI - Laporan Keuangan', body, buildPdfFileName('finance'));
+  };
+
+  const downloadChatbotPdf = () => {
+    if (!chatBotMessages || chatBotMessages.length === 0) return;
+    const body = [
+      `Tanggal: ${new Date().toLocaleDateString('id-ID')}`,
+      '',
+      'Profil Toko',
+      storeInfo,
+      '',
+      'Percakapan',
+      formatChatTranscript(chatBotMessages)
+    ].join('\n');
+
+    downloadPdf('BantuAI - Simulasi Chatbot', body, buildPdfFileName('chatbot'));
+  };
+
+  const downloadExportPdf = () => {
+    if (!exportResult) return;
+    const body = [
+      `Tanggal: ${new Date().toLocaleDateString('id-ID')}`,
+      '',
+      'Input Ekspor',
+      `Negara Tujuan: ${eTarget}`,
+      `Deskripsi Produk: ${eDesc}`,
+      '',
+      'Hasil AI',
+      exportResult
+    ].join('\n');
+
+    downloadPdf('BantuAI - Strategi Ekspor', body, buildPdfFileName('export'));
+  };
+
+  const downloadAnalyticsPdf = () => {
+    if (!analyticsResult) return;
+    const body = [
+      `Tanggal: ${new Date().toLocaleDateString('id-ID')}`,
+      '',
+      'Input Analitik',
+      `Kategori Usaha: ${aCategory}`,
+      'Data Penjualan Mingguan:',
+      aBaseline,
+      '',
+      'Hasil AI',
+      analyticsResult
+    ].join('\n');
+
+    downloadPdf('BantuAI - Analitik Prediktif', body, buildPdfFileName('analytics'));
   };
 
   // Safe inline text formatting parser for clean rendering without dangerouslySetInnerHTML
@@ -672,7 +827,12 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-4 h-4 text-amber-300" />
+                        <img
+                          src="/bantuai2.png"
+                          alt="BantuAI"
+                          className="w-20 h-20"
+                          loading="lazy"
+                        />
                         <span>Hasilkan dengan AI</span>
                       </>
                     )}
@@ -704,22 +864,31 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       </div>
                       
                       {marketingResult && (
-                        <button 
-                          onClick={() => copyToClipboard(marketingResult)}
-                          className="flex items-center gap-1.5 text-xs text-indigo-600 bg-indigo-50 hover:bg-indigo-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
-                        >
-                          {copied ? (
-                            <>
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Tersalin!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Salin Teks</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button 
+                            onClick={() => copyToClipboard(marketingResult)}
+                            className="flex items-center gap-1.5 text-xs text-indigo-600 bg-indigo-50 hover:bg-indigo-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
+                          >
+                            {copied ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Tersalin!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Salin Teks</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={downloadMarketingPdf}
+                            className="flex items-center gap-1.5 text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download PDF</span>
+                          </button>
+                        </div>
                       )}
                     </div>
 
@@ -746,7 +915,7 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       ) : (
                         <div className="h-full flex flex-col items-center justify-center py-16 text-slate-400">
                           <Loader2 className="w-8 h-8 animate-spin text-indigo-600 mb-2" />
-                          <span className="text-xs font-bold text-slate-600">Gemini-3.5-Flash sedang meluncurkan kreativitas...</span>
+                          <span className="text-xs font-bold text-slate-600">AI sedang menyusun konten kreatif...</span>
                           <span className="text-[10px] text-slate-400 mt-1 italic animate-pulse">"Meracik kata-kata persuasif paling menjual untuk pasar lokal"</span>
                         </div>
                       )}
@@ -764,9 +933,18 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       </div>
                       
                       {financeResult && (
-                        <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-100/50 px-2 py-0.5 rounded uppercase tracking-wider font-mono">
-                          Format Akuntansi Valid
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={downloadFinancePdf}
+                            className="flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download PDF</span>
+                          </button>
+                          <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-100/50 px-2 py-0.5 rounded uppercase tracking-wider font-mono">
+                            Format Akuntansi Valid
+                          </span>
+                        </div>
                       )}
                     </div>
 
@@ -867,7 +1045,7 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       ) : (
                         <div className="h-full flex flex-col items-center justify-center py-16 text-slate-400">
                           <Loader2 className="w-8 h-8 animate-spin text-emerald-600 mb-2" />
-                          <span className="text-xs font-bold text-slate-600">Gemini-3.5-Flash sedang menguraikan angka...</span>
+                          <span className="text-xs font-bold text-slate-600">AI sedang menguraikan angka...</span>
                           <span className="text-[10px] text-slate-400 mt-1 italic animate-pulse">"Melakukan kalkulasi laba bersih & klasifikasi pos akuntansi"</span>
                         </div>
                       )}
@@ -884,17 +1062,28 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                         <h4 className="text-xs md:text-sm font-bold text-slate-900 font-heading">Mock Simulasi WhatsApp Business Chat</h4>
                       </div>
                       
-                      <button 
-                        onClick={() => {
-                          setChatBotMessages([
-                            { sender: "assistant", text: "Halo Kak! Ada yang bisa kami bantu seputar pesanan di toko? 😊" }
-                          ]);
-                        }}
-                        className="flex items-center gap-1.5 text-xs text-blue-600 bg-blue-50 hover:bg-blue-100 font-semibold px-2 py-0.5 rounded transition-all cursor-pointer"
-                      >
-                        <RefreshCw className="w-3 h-3" />
-                        <span>Mulai Ulang Chat</span>
-                      </button>
+                      <div className="flex items-center gap-2">
+                        {chatBotMessages.length > 0 && (
+                          <button
+                            onClick={downloadChatbotPdf}
+                            className="flex items-center gap-1.5 text-xs text-blue-700 bg-blue-50 hover:bg-blue-100 font-semibold px-2.5 py-0.5 rounded transition-all cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download PDF</span>
+                          </button>
+                        )}
+                        <button 
+                          onClick={() => {
+                            setChatBotMessages([
+                              { sender: "assistant", text: "Halo Kak! Ada yang bisa kami bantu seputar pesanan di toko? 😊" }
+                            ]);
+                          }}
+                          className="flex items-center gap-1.5 text-xs text-blue-600 bg-blue-50 hover:bg-blue-100 font-semibold px-2 py-0.5 rounded transition-all cursor-pointer"
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                          <span>Mulai Ulang Chat</span>
+                        </button>
+                      </div>
                     </div>
 
                     {/* WhatsApp Body Simulation */}
@@ -976,22 +1165,31 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       </div>
                       
                       {exportResult && (
-                        <button 
-                          onClick={() => copyToClipboard(exportResult)}
-                          className="flex items-center gap-1.5 text-xs text-purple-600 bg-purple-50 hover:bg-purple-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
-                        >
-                          {copied ? (
-                            <>
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Tersalin!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Salin Teks</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button 
+                            onClick={() => copyToClipboard(exportResult)}
+                            className="flex items-center gap-1.5 text-xs text-purple-600 bg-purple-50 hover:bg-purple-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
+                          >
+                            {copied ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Tersalin!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Salin Teks</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={downloadExportPdf}
+                            className="flex items-center gap-1.5 text-xs text-purple-700 bg-purple-50 hover:bg-purple-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download PDF</span>
+                          </button>
+                        </div>
                       )}
                     </div>
 
@@ -1018,7 +1216,7 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       ) : (
                         <div className="h-full flex flex-col items-center justify-center py-16 text-slate-400">
                           <Loader2 className="w-8 h-8 animate-spin text-purple-600 mb-2" />
-                          <span className="text-xs font-bold text-slate-600 font-heading">Gemini-3.5-Flash sedang menerbangkan produk ke luar negeri...</span>
+                          <span className="text-xs font-bold text-slate-600 font-heading">AI sedang menyiapkan strategi ekspor...</span>
                           <span className="text-[10px] text-slate-400 mt-1 italic animate-pulse">"Meriset sertifikasi, perijinan, preferensi estetika pasar tujuan, dan menerjemahkan deskripsi."</span>
                         </div>
                       )}
@@ -1036,22 +1234,31 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       </div>
                       
                       {analyticsResult && (
-                        <button 
-                          onClick={() => copyToClipboard(analyticsResult)}
-                          className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 hover:bg-amber-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
-                        >
-                          {copied ? (
-                            <>
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Tersalin!</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Salin Teks</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button 
+                            onClick={() => copyToClipboard(analyticsResult)}
+                            className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 hover:bg-amber-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
+                          >
+                            {copied ? (
+                              <>
+                                <Check className="w-3.5 h-3.5" />
+                                <span>Tersalin!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>Salin Teks</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={downloadAnalyticsPdf}
+                            className="flex items-center gap-1.5 text-xs text-amber-700 bg-amber-50 hover:bg-amber-100 font-semibold px-2.5 py-1 rounded transition-colors cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Download PDF</span>
+                          </button>
+                        </div>
                       )}
                     </div>
 
@@ -1084,7 +1291,7 @@ export default function AIDemo({ activeTabIdx, setActiveTabIdx }: AIDemoProps) {
                       ) : (
                         <div className="h-full flex flex-col items-center justify-center py-16 text-slate-400">
                           <Loader2 className="w-8 h-8 animate-spin text-amber-600 mb-2" />
-                          <span className="text-xs font-bold text-slate-600">Gemini-3.5-Flash sedang melakukan riset pasar...</span>
+                          <span className="text-xs font-bold text-slate-600">AI sedang melakukan riset pasar...</span>
                           <span className="text-[10px] text-slate-400 mt-1 italic animate-pulse">"Mengkalkulasi tren harian, persentase deviasi, dan menyusun resep operasional hemat modal."</span>
                         </div>
                       )}

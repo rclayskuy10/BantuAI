@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Sparkles, AlertCircle, ShoppingBag } from 'lucide-react';
+import { ArrowRight, AlertCircle, ShoppingBag } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export default function Hero() {
@@ -17,11 +17,6 @@ export default function Hero() {
         
         {/* Left column: Text content */}
         <div className="flex-1 text-left max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 border border-indigo-100/80 rounded-full text-indigo-700 text-xs font-semibold mb-6">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600 animate-pulse" />
-            <span>IDCamp Developer Challenge 2026</span>
-          </div>
-
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold font-heading tracking-tight text-slate-950 leading-[1.1]">
             Demokratisasi Generative AI untuk <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700">UMKM Indonesia</span>
           </h1>
@@ -76,7 +71,6 @@ export default function Hero() {
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
               </div>
-              <span className="text-xs font-mono text-slate-400 bg-slate-50 px-2.5 py-1 rounded-md">BantuAI Engine v1.0</span>
             </div>
 
             {/* Simulated UI Cards inside Hero */}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Menu, X, Sparkles } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,13 +18,8 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => handleScroll('beranda')}>
-            <div className="p-2 bg-indigo-50 rounded-xl">
-              <Sparkles className="w-5 h-5 text-indigo-600" />
-            </div>
-            <span className="text-xl font-bold font-heading tracking-tight text-slate-900">
-              Bantu<span className="text-indigo-600">AI</span>
-            </span>
+          <div className="flex items-center cursor-pointer" onClick={() => handleScroll('beranda')}>
+            <img src="/bantuai.png" alt="BantuAI" className="h-20 w-auto sm:h-20" />
           </div>
 
           {/* Desktop Navigation */}

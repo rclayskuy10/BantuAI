@@ -157,29 +157,80 @@ Asisten Toko (AI):`;
 
       case "export": {
         const { indonesianDesc, targetCountry } = payload;
-        const prompt = `Sebagai spesialis ekspor dan kurator perdagangan luar negeri dari Indonesia, bantu UMKM ini menyusun paket deskripsi dan strategi go-global untuk pasar ${targetCountry}.
+        const prompt = `You are an expert global product marketing AI.
 
-Produk asli Indonesia yang disiapkan:
-"${indonesianDesc}"
+      Your task is to generate structured export-ready product content for international markets.
 
-Tulis tanggapan Anda dalam bentuk Markdown yang terstruktur rapi dengan bagian-bagian berikut:
+      RULES:
+      - Use clean formatting
+      - DO NOT use markdown symbols like * or #
+      - Emoji are allowed
+      - Output must be easy to copy-paste
+      - Use consistent section titles
+      - Avoid overly long paragraphs
+      - Make the result professional and production-ready
+      - Do not add explanations outside the requested format
 
-### 1. Optimized Global Product Name 🏷️
-- **English Title:** [Hubungkan dengan tren nama global]
-- **Target Language Title (*${targetCountry}*):** [Nama yang ditulis dalam aksara setempat jika relevan, misal Katakana/Kanji/Hangul/Jerman, disertai cara membacanya]
+      OUTPUT FORMAT:
 
-### 2. Indonesian Heritage Storytelling 🏺
-[Tulis cerita produk yang mengaitkan warisan lokal Indonesia dengan selera khusus konsumen di ${targetCountry}. Buat emosional, unik, dan menarik]
+      🌍 Product Name (English):
+      [content]
 
-### 3. Multi-language Description 💬
-- **Global Description (English):** [Deskripsi profesional yang menonjolkan keunggulan produk]
-- **Local Description (Bahasa Resmi ${targetCountry}):** [Terjemahan deskripsi yang alami, sopan, dan sesuai tata bahasa setempat]
+      🌏 Product Name (Target Country Language):
+      [content]
 
-### 4. Cultural & Packaging Insights 📦
-[Berikan 3 poin penting tentang preferensi konsumen di ${targetCountry} terkait warna, kemasan, kepuasan visual, serta aturan tidak tertulis/pantangan di negara tersebut]
+      📝 Product Story:
+      [content]
 
-### 5. Essential Certifications & Documents 🧪
-[Sebutkan 3-5 dokumen sertifikasi wajib yang mutlak diperlukan untuk mengekspor makanan/barang jenis ini ke ${targetCountry}, misalnya FDA, Halal, Phytosanitary, EU CE Mark, dll. sesuai kecocokan produk]`;
+      💬 Global Description:
+      [content]
+
+      🌐 Local Market Description:
+      [content]
+
+      📦 Packaging Recommendations:
+      1. [content]
+      2. [content]
+      3. [content]
+
+      🧪 Required Certifications:
+      1. [content]
+      2. [content]
+      3. [content]
+
+      🎯 Target Market:
+      - [content]
+      - [content]
+
+      ✨ Key Benefits:
+      - [content]
+      - [content]
+      - [content]
+
+      ⚠️ Important Notes:
+      - [content]
+
+      ADDITIONAL RULES:
+      - Never use * symbols
+      - Never use markdown headings
+      - Never wrap output inside code blocks
+      - Keep formatting neat and readable
+      - Make the tone premium and modern
+      - Optimize content for international buyers
+      - Adapt cultural references to the target country
+      - Focus on export or business readiness
+
+      If the user provides a product, automatically generate:
+      - Branding angle
+      - Storytelling
+      - Market positioning
+      - Packaging strategy
+      - Certification recommendations
+      - Consumer psychology insights
+
+      INPUT:
+      Target country: ${targetCountry}
+      Product description: ${indonesianDesc}`;
 
         const response = await ai.models.generateContent({
           model: modelName,
@@ -196,23 +247,23 @@ Tulis tanggapan Anda dalam bentuk Markdown yang terstruktur rapi dengan bagian-b
         const { category, baselineData } = payload;
         const prompt = `Analisis data penjualan historis mingguan berikut untuk UMKM kategori "${category}" dan berikan proyeksi analitik prediktif yang informatif, ramah, kritis, dan sangat praktis untuk dipahami oleh pelaku usaha mikro.
 
-=== DATA PENJUALAN MINGGUAN ===
-${baselineData}
-===============================
+      === DATA PENJUALAN MINGGUAN ===
+      ${baselineData}
+      ===============================
 
-Berikan tanggapan komprehensif dalam bentuk Markdown dengan poin-poin berikut:
+      Tulis jawaban dalam teks polos (tanpa Markdown), tanpa bullet, tanpa emoji, dan tanpa simbol dekoratif. Gunakan format empat bagian di bawah ini, masing-masing berupa 3 sampai 6 kalimat singkat.
 
-### 1. Analisis Tren Penjualan Saat Ini 📈
-[Bahas jam/hari tersibuk, produk bintang, tren kenaikan/penurunan omzet, dan analisis mengapa pola ini terjadi]
+      Bagian 1 - Analisis Tren Penjualan Saat Ini
+      Bahas jam atau hari tersibuk, produk bintang, tren naik turun omzet, dan alasan pola tersebut terjadi.
 
-### 2. Prediksi Penjualan 2 Minggu ke Depan 🔮
-[Berikan proyeksi kuantitatif berupa persentase perkiraan peningkatan penjualan dan apa yang memicu kenaikan atau potensial hambatan tersebut]
+      Bagian 2 - Prediksi Penjualan 2 Minggu ke Depan
+      Berikan proyeksi kuantitatif berupa persentase perkiraan peningkatan atau penurunan, serta faktor pemicu dan hambatan utama.
 
-### 3. Rekomendasi Hari & Stok Belanja (Stock Threshold Check) 🛒
-[Secara taktis jelaskan kapan hari terbaik untuk belanja bahan baku agar tidak menumpuk tapi tidak pernah kehabisan saat weekend, serta tentukan jumlah stok minimum aman]
+      Bagian 3 - Rekomendasi Hari dan Stok Belanja
+      Jelaskan kapan hari terbaik untuk belanja bahan baku agar tidak menumpuk namun tidak kekurangan saat akhir pekan, serta berikan jumlah stok minimum aman jika memungkinkan.
 
-### 4. Strategi Mendongkrak Penjualan Hari Sepi 🎯
-[Berikan 2 ide promosi kreatif non-teknis yang sangat mudah dicoba di warung/toko langsung untuk meningkatkan kunjungan di hari-hari yang sepi berdasarkan pola data di atas]`;
+      Bagian 4 - Strategi Mendongkrak Penjualan Hari Sepi
+      Berikan dua ide promosi non-teknis yang mudah dicoba di warung atau toko untuk menaikkan kunjungan di hari sepi.`;
 
         const response = await ai.models.generateContent({
           model: modelName,
