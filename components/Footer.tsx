@@ -57,7 +57,7 @@ export default function Footer() {
 
         {/* Divider line */}
         <div className="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <p>© {new Date().getFullYear()} BantuAI.</p>
+          <p>© {new Date().getFullYear()} BantuAI. Bagian dari IDCamp Developer Challenge.</p>
           <div className="flex gap-6">
             <span className="text-slate-600">Teknologi Terbuka</span>
             <span className="text-slate-600">Ramah Keuangan Mikro</span>
