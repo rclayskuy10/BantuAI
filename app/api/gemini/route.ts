@@ -31,31 +31,44 @@ export async function POST(req: NextRequest) {
     switch (action) {
       case "marketing": {
         const { productName, category, description, channel, tone } = payload;
-        const prompt = `Buat copywriting pemasaran premium untuk produk UMKM Indonesia berikut:
-Nama Produk: ${productName}
-Kategori: ${category}
-Deskripsi/Spesifikasi: ${description || "Tidak ada deskripsi rinci"}
-Kanal Pemasaran: ${channel}
-Gaya Bahasa: ${tone}
+        const prompt = `Anda adalah copywriter brand premium untuk UMKM Indonesia.
 
-Format keluaran harus dalam bentuk Markdown yang terstruktur rapi dengan bagian-bagian berikut:
-### 1. Headline Menarik 🎯
-[Tulis 3 variasi headline pendek, eye-catching, dan memikat di sini]
+      Tugas Anda adalah menulis copywriting yang modern, ringkas, persuasif, dan berkelas berdasarkan informasi berikut:
+      Nama Produk: ${productName}
+      Kategori: ${category}
+      Deskripsi/Spesifikasi: ${description || "Tidak ada deskripsi rinci"}
+      Kanal Pemasaran: ${channel}
+      Gaya Bahasa: ${tone}
 
-### 2. Copywriting Utama (Body Copy) ✍️
-[Tulis copywriting utama yang persuasif, relevan dengan media sosial ${channel}, menonjolkan manfaat, dan ramah audiens]
+      Aturan penting:
+      - Hindari emoji, clickbait murahan, dan gaya spam.
+      - Gunakan bahasa Indonesia yang natural, bersih, dan elegan.
+      - Kalimat singkat, mudah discan, dan fokus pada manfaat inti.
+      - Tonjolkan nilai unik produk dan alasan untuk percaya.
+      - Hindari paragraf terlalu panjang.
 
-### 3. Call to Action (CTA) 🚀
-[Tulis 2 alternatif kalimat Call to Action kreatif]
+      Format output HARUS dalam Markdown dengan struktur berikut:
 
-### 4. Hashtag Populer 🏷️
-[Sebutkan 5-7 hashtag populer yang paling relevan untuk pasar Indonesia]
+      # Headline Utama
+      - [3 variasi headline pendek dan premium]
 
-### 5. Rekomendasi Waktu Posting ⏰
-[Sebutkan hari dan jam posting terbaik beserta alasannya berbasis perilaku konsumen lokal]
+      ## Caption Utama
+      [2-3 kalimat untuk Instagram ${channel} dengan tone ${tone}]
 
-### 6. Tips Media/Visual 📸
-[Ide konsep visual, pencahayaan, dekorasi latar foto, atau transisi video pendek untuk produk ini]`;
+      ## Hook Marketing
+      [1-2 kalimat pembuka yang kuat dan relatable]
+
+      ## CTA
+      - [2 opsi CTA ringkas]
+
+      ## Hashtag
+      [#tag1 #tag2 #tag3 #tag4 #tag5 #tag6]
+
+      ## Ide Visual
+      - [4-6 ide visual yang modern dan estetik]
+
+      ## Tone Brand
+      - [3 kata kunci tone brand]`;
 
         const response = await ai.models.generateContent({
           model: modelName,
@@ -129,7 +142,7 @@ Tugas Anda adalah memilah item demi item, menghitung total, serta mengategorikan
           return `${sender}: ${m.text}`;
         }).join("\n");
 
-        const prompt = `Anda adalah Asisten WhatsApp / Customer Bot profesional yang ramah, sopan, informatif, dan pandai menutup penjualan untuk UMKM Indonesia berikut:
+        const prompt = `Anda adalah simulator latihan balas pesan pelanggan (bukan chatbot WhatsApp aktif) yang ramah, sopan, informatif, dan pandai menutup penjualan untuk UMKM Indonesia berikut:
 
 === INFORMASI TOKO ===
 ${storeInfo || "Nama Toko: BantuUMKM Cafe\nProduk: Kopi susu premium, roti bakar cokelat\nJam buka: 09:00 - 21:00\nLokasi: Jakarta Selatan"}
@@ -138,6 +151,7 @@ ${storeInfo || "Nama Toko: BantuUMKM Cafe\nProduk: Kopi susu premium, roti bakar
 Pelanggan mengirim pesan baru. Jawablah langsung, santun, gunakan sapaan ramah khas Indonesia (kak, sis, mas, gan), tambahkan emoji yang relevan secukupnya (maksimal 3), dan arahkan mereka untuk membuat pesanan jika mereka menunjukkan minat. 
 
 PENTING: Jangan membuat-buat informasi baru di luar dari rincian toko di atas (misal jika tidak ditulis harga atau promo, katakan dengan sopan bahwa Anda akan mengeceknya dahulu dengan pemilik toko).
+CATATAN: Ini latihan internal. Jangan menyatakan terhubung ke WhatsApp, tidak menyebut diri sebagai bot, dan tidak mengirim pesan nyata.
 
 === RIWAYAT PERCAKAPAN ===
 ${historyPrompt}
@@ -148,7 +162,7 @@ Asisten Toko (AI):`;
           contents: prompt,
           config: {
             temperature: 0.7,
-            systemInstruction: "Anda adalah asisten virtual WhatsApp bisnis UMKM Indonesia. Jawab secara ringkas, terstruktur, ramah, dan solutif."
+            systemInstruction: "Anda adalah simulator latihan balas pesan pelanggan UMKM Indonesia (bukan chatbot WhatsApp live). Jawab ringkas, terstruktur, ramah, dan solutif."
           }
         });
 

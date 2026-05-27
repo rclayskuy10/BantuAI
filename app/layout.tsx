@@ -19,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: 'BantuAI - Demokratisasi AI untuk UMKM Indonesia',
-  description: 'Solusi Generative AI modern minimalist untuk membantu konten pemasaran, pembukuan cerdas, chatbot pelanggan, analitik prediktif, dan ekspor global pelaku UMKM.',
+  description: 'Solusi Generative AI modern minimalist untuk membantu konten pemasaran, pembukuan cerdas, latihan balas pesan pelanggan, analitik prediktif, dan ekspor global pelaku UMKM.',
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {

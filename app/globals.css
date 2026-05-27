@@ -5,3 +5,91 @@
   --font-heading: var(--font-heading), sans-serif;
   --font-mono: var(--font-mono), monospace;
 }
+
+html {
+  scrollbar-gutter: stable;
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -18px, 0);
+  }
+}
+
+@keyframes float-slower {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(12px, -12px, 0);
+  }
+}
+
+.scrollbar-modern {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.4) transparent;
+}
+
+.scrollbar-modern::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scrollbar-modern::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-modern::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.35);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.scrollbar-modern::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.55);
+}
+
+/* PDF export styles (designed to match A4 at 96dpi) */
+.pdf-root {
+  font-family: var(--font-sans);
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.pdf-page {
+  width: 794px; /* 8.27in * 96dpi */
+  min-height: 1122px; /* 11.69in * 96dpi */
+  box-sizing: border-box;
+  padding: 28px;
+  background: #f8fafc;
+  margin: 0 auto;
+}
+.pdf-divider {
+  height: 1px;
+  background: rgba(226, 232, 240, 1);
+  border-radius: 2px;
+}
+.pdf-card {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.pdf-card-break {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Ensure badges, rounded cards, spacing are captured */
+.pdf-root .rounded-2xl { border-radius: 16px; }
+.pdf-root .rounded-xl { border-radius: 12px; }
+.pdf-root .rounded-full { border-radius: 999px; }
+.pdf-root .shadow-\[0_25px_70px_-45px_rgba\(15,23,42,0.7\) ] { box-shadow: 0 25px 70px -45px rgba(15,23,42,0.7); }
+
+/* Print helpers */
+@media print {
+  .pdf-root { background: #fff !important; }
+  .pdf-page { box-shadow: none !important; }
+}

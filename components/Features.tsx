@@ -1,49 +1,81 @@
 'use client';
 
-import { MessageSquare, BarChart3, Globe, PenTool, Wallet, ArrowUpRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { MessageSquare, BarChart3, Globe, Sparkles, Wallet, ArrowUpRight } from 'lucide-react';
 
 const features = [
   {
-    title: "AI Konten Marketing",
-    desc: "Buat copywriting media sosial premium, ide visual kreatif dan hashtag populer instan dari info produk.",
-    themeColor: "from-indigo-50 to-violet-50 text-indigo-700 hover:border-indigo-300",
-    iconBg: "bg-indigo-100/75 text-indigo-700",
-    icon: <PenTool className="w-5 h-5" />,
-    badge: "Pemasaran"
+    title: 'Studio Konten AI',
+    desc: 'Rancang strategi konten, caption, dan visual dari brief singkat. Siap untuk kanal utama bisnis.',
+    badge: 'Marketing AI',
+    cta: 'Lihat Contoh',
+    accent: 'from-indigo-500/20 via-transparent to-violet-500/20',
+    iconBg: 'from-indigo-500/20 to-violet-500/20 text-indigo-700',
+    icon: <Sparkles className="h-5 w-5" />,
   },
   {
-    title: "Asisten Keuangan Cerdas",
-    desc: "Catat pemasukan & pengeluaran dari teks catatan harian biasa. AI merangkum laporan laba rugi instan.",
-    themeColor: "from-emerald-50 to-teal-50 text-emerald-700 hover:border-emerald-300",
-    iconBg: "bg-emerald-100/75 text-emerald-700",
-    icon: <Wallet className="w-5 h-5" />,
-    badge: "Keuangan"
+    title: 'Keuangan Cerdas',
+    desc: 'Ubah transaksi harian menjadi ringkasan keuangan instan tanpa spreadsheet.',
+    badge: 'Finance Ops',
+    cta: 'Lihat Ringkasan',
+    accent: 'from-emerald-500/20 via-transparent to-teal-500/20',
+    iconBg: 'from-emerald-500/20 to-teal-500/20 text-emerald-700',
+    icon: <Wallet className="h-5 w-5" />,
   },
   {
-    title: "Customer Bot Otomatis",
-    desc: "Simulasikan asisten WhatsApp interaktif yang siap membalas pelanggan 24/7 berdasarkan informasi tokomu.",
-    themeColor: "from-blue-50 to-sky-50 text-blue-700 hover:border-blue-300",
-    iconBg: "bg-blue-100/75 text-blue-700",
-    icon: <MessageSquare className="w-5 h-5" />,
-    badge: "Layanan"
+    title: 'Latihan Balas Pesan Pelanggan',
+    desc: 'Latihan cara membalas pesan pelanggan berbasis data usaha.',
+    badge: 'Reply Training',
+    cta: 'Mulai Latihan',
+    accent: 'from-sky-500/20 via-transparent to-blue-500/20',
+    iconBg: 'from-sky-500/20 to-blue-500/20 text-sky-700',
+    icon: <MessageSquare className="h-5 w-5" />,
   },
   {
-    title: "Alat Bantu Ekspor",
-    desc: "Optimasi nama, storytelling produk, deskripsi multi-bahasa, serta insights kebudayaan negara tujuan.",
-    themeColor: "from-purple-50 to-fuchsia-50 text-purple-700 hover:border-purple-300",
-    iconBg: "bg-purple-100/75 text-purple-700",
-    icon: <Globe className="w-5 h-5" />,
-    badge: "Ekspor"
+    title: 'Ekspor Cerdas',
+    desc: 'Optimalkan listing multibahasa dan positioning untuk pasar ekspor yang lebih percaya diri.',
+    badge: 'Global Growth',
+    cta: 'Eksplorasi Ekspor',
+    accent: 'from-fuchsia-500/20 via-transparent to-purple-500/20',
+    iconBg: 'from-fuchsia-500/20 to-purple-500/20 text-fuchsia-700',
+    icon: <Globe className="h-5 w-5" />,
   },
   {
-    title: "Analitik Prediktif Bisnis",
-    desc: "Prediksi penjualan 2 minggu ke depan, peringatan stok belanja kritis, dan strategi mendongkrak hari sepi.",
-    themeColor: "from-amber-50 to-orange-50 text-amber-700 hover:border-amber-300",
-    iconBg: "bg-amber-100/75 text-amber-700",
-    icon: <BarChart3 className="w-5 h-5" />,
-    badge: "Analitik"
-  }
+    title: 'Analitik Prediktif',
+    desc: 'Forecast permintaan, rekomendasi stok, dan taktik berbasis data.',
+    badge: 'Predictive BI',
+    cta: 'Cek Prediksi',
+    accent: 'from-amber-500/20 via-transparent to-orange-500/20',
+    iconBg: 'from-amber-500/20 to-orange-500/20 text-amber-700',
+    icon: <BarChart3 className="h-5 w-5" />,
+  },
 ];
+
+const headerVariants = {
+  hidden: { opacity: 0, y: 20 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: 'easeOut' },
+  },
+};
+
+const gridVariants = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.08, delayChildren: 0.1 },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 18, scale: 0.98 },
+  show: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.5, ease: 'easeOut' },
+  },
+};
 
 interface FeaturesProps {
   onSelectFeature?: (index: number) => void;
@@ -60,58 +92,103 @@ export default function Features({ onSelectFeature }: FeaturesProps) {
     }
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>, idx: number) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleSelect(idx);
+    }
+  };
+
   return (
-    <section id="fitur" className="py-24 bg-white border-y border-slate-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+    <section
+      id="fitur"
+      className="relative overflow-hidden border-y border-slate-100 bg-gradient-to-b from-slate-50 via-white to-slate-50 py-20 sm:py-24"
+    >
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-24 right-[-10%] h-72 w-72 rounded-full bg-indigo-200/40 blur-3xl" />
+        <div className="absolute bottom-[-18%] left-[-8%] h-72 w-72 rounded-full bg-sky-200/40 blur-3xl" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+      </div>
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header section */}
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <span className="text-indigo-600 font-bold text-xs uppercase tracking-widest bg-indigo-50 px-3 py-1 rounded-full">
-            Fitur Utama BantuAI
-          </span>
-          <h2 className="text-3xl md:text-4xl font-extrabold font-heading tracking-tight text-slate-900 mt-4">
-            Teknologi Canggih yang Dirancang Sederhana
+        <motion.div
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.35 }}
+          variants={headerVariants}
+          className="mx-auto mb-12 max-w-4xl text-center sm:mb-16"
+        >
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/70 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo-600 shadow-sm backdrop-blur">
+            <span className="h-2 w-2 rounded-full bg-gradient-to-r from-indigo-500 to-sky-400" />
+            Ekosistem AI untuk Operasional Bisnis
+          </div>
+          <h2 className="mt-5 text-3xl font-extrabold font-heading tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+            Solusi AI Terintegrasi untuk Pertumbuhan UMKM
           </h2>
-          <p className="text-slate-500 mt-4 text-base md:text-lg leading-relaxed">
-            Menghilangkan jurang keahlian teknis. Pilih salah satu alat di bawah untuk mulai menggunakannya secara langsung di web kami.
+          <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base lg:text-lg">
+            Optimalkan pemasaran, keuangan, latihan balas pesan pelanggan, ekspor, dan analitik dalam satu platform yang ringkas, terukur, dan mudah diadopsi.
           </p>
-        </div>
+        </motion.div>
 
         {/* Feature Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features.map((item, idx) => (
-            <div
-              key={idx}
+        <motion.div
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={gridVariants}
+          className="grid auto-rows-fr grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-6 lg:gap-8"
+        >
+          {features.map((item, idx) => {
+            const colAdjust = idx === 3 ? 'lg:col-start-2' : idx === 4 ? 'lg:col-start-4' : '';
+            return (
+            <motion.article
+              key={item.title}
+              variants={cardVariants}
               onClick={() => handleSelect(idx)}
-              className={`p-8 bg-slate-50/50 rounded-2xl border border-slate-100/90 shadow-sm hover:shadow-md transition-all duration-300 group cursor-pointer flex flex-col justify-between`}
+              onKeyDown={(event) => handleKeyDown(event, idx)}
+              role="button"
+              tabIndex={0}
+              className={`group relative flex h-full cursor-pointer lg:col-span-2 ${colAdjust}`}
             >
-              <div>
-                <div className="flex justify-between items-start mb-6">
-                  <div className={`p-3 rounded-xl transition-transform duration-300 group-hover:scale-110 ${item.iconBg}`}>
+              <div className="relative flex h-full w-full flex-col overflow-hidden rounded-3xl border border-white/60 bg-white/70 p-6 shadow-[0_18px_50px_-32px_rgba(15,23,42,0.45)] backdrop-blur-xl transition-all duration-300 ease-in-out group-hover:-translate-y-1 group-hover:shadow-[0_24px_60px_-30px_rgba(15,23,42,0.55)] sm:p-7">
+                <span
+                  className={`pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-br ${item.accent} opacity-0 transition-all duration-300 ease-in-out group-hover:opacity-100`}
+                />
+
+                <div className="relative flex items-start justify-between">
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${
+                      item.iconBg
+                    } shadow-sm transition-transform duration-300 group-hover:scale-110`}
+                  >
                     {item.icon}
                   </div>
-                  <span className="text-[10px] bg-slate-100 font-bold text-slate-600 px-2.5 py-1 rounded-full uppercase tracking-wider font-mono">
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                     {item.badge}
                   </span>
                 </div>
-                
-                <h3 className="text-xl font-bold font-heading text-slate-900 mb-3 group-hover:text-indigo-600 transition-colors">
-                  {item.title}
-                </h3>
-                
-                <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                  {item.desc}
-                </p>
-              </div>
 
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 group-hover:gap-2.5 transition-all mt-auto pt-2">
-                <span>Coba Sekarang</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </div>
-            </div>
-          ))}
-        </div>
+                <div className="relative mt-6 flex-1">
+                  <h3 className="text-lg font-bold font-heading text-slate-950 transition-colors duration-300 group-hover:text-indigo-600 sm:text-xl">
+                    {item.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                    {item.desc}
+                  </p>
+                </div>
 
+                <div className="relative mt-6 mt-auto">
+                  <div className="flex w-full items-center justify-between rounded-2xl border border-slate-200/70 bg-white/80 px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-300 ease-in-out group-hover:border-indigo-200 group-hover:bg-white group-hover:text-indigo-600">
+                    <span>{item.cta}</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </div>
+                </div>
+              </div>
+            </motion.article>
+            );
+          })}
+        </motion.div>
       </div>
     </section>
   );
